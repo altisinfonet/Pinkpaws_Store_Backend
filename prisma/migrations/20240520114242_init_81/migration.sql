@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "tbl_wallet_transactions" ADD COLUMN     "current_amount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ALTER COLUMN "amount" SET DEFAULT 0,
+ALTER COLUMN "amount" SET DATA TYPE DOUBLE PRECISION;

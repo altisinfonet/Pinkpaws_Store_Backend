@@ -1,0 +1,12 @@
+pipelines:
+  branches:
+    development:
+      - step:
+          name: Deploy to VPS
+          deployment: staging
+          script:
+            - echo "Building your project..."
+            # Add your build commands here
+            - if [ $? -ne 0 ]; then echo "Build failed, exiting..."; exit 1; fi
+            - echo "Build succeeded, deploying to VPS..."
+            - ssh root@213.210.21.88 'cd / && chmod +x deploy.sh && ./deploy.sh'

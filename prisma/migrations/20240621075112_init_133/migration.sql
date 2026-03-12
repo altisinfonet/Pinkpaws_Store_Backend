@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "WishListType" ADD VALUE 'RESENTLYVIEWPRODUCT';

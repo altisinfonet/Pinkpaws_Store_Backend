@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Card Sent - Mignonee Pinkpaws</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .logo-wrapper {
+            background: white;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .gift-icon {
+            font-size: 50px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .greeting {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        
+        .gift-code-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gift-code-section::before {
+            content: '🎁';
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            top: -20px;
+            right: -20px;
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .gift-code-label {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .gift-code {
+            background: white;
+            color: #f5576c;
+            font-size: 32px;
+            font-weight: 700;
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: inline-block;
+            letter-spacing: 3px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF7A59 0%, #FF5733 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 16px 40px;
+            border-radius: 50px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(255, 122, 89, 0.4);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 122, 89, 0.6);
+        }
+        
+        .details-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .detail-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .divider {
+            width: 1px;
+            height: 40px;
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .personal-message {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 10px;
+            font-style: italic;
+            color: #555;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .gift-image-wrapper {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .gift-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+        
+        .gift-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .features {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .feature-item {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .feature-text {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .footer {
+            background: #2d3748;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .footer-links {
+            margin: 20px 0;
+        }
+        
+        .footer-link {
+            color: #FF7A59;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+        }
+        
+        .social-icons {
+            margin: 20px 0;
+        }
+        
+        .social-icon {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin: 0 5px;
+            line-height: 40px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            background: #FF7A59;
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 20px;
+        }
+        
+        .paw-prints {
+            position: absolute;
+            opacity: 0.05;
+            font-size: 30px;
+        }
+        
+        @media only screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .gift-code {
+                font-size: 24px;
+                padding: 12px 20px;
+            }
+            
+            .details-card {
+                flex-direction: column;
+            }
+            
+            .divider {
+                width: 100%;
+                height: 1px;
+                margin: 15px 0;
+            }
+            
+            .detail-item {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <table width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table class="container" width="600" cellpadding="0" cellspacing="0" style="background: #ffffff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+                    
+                    <!-- Header -->
+                    <tr>
+                        <td class="header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; text-align: center; border-radius: 20px 20px 0 0;">
+                            <div class="logo-wrapper" style="background: white; width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 20px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                                <img src="{{LogoUrl}}" alt="Pinkpaws Logo" width="80" style="border-radius: 50%;">
+                            </div>
+                            <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+                                🎉 You've Got a Gift Card! 🎉
+                            </h1>
+                        </td>
+                    </tr>
+                    
+                    <!-- Content -->
+                    <tr>
+                        <td class="content" style="padding: 40px 30px;">
+                            
+                            <!-- Greeting -->
+                            <p class="greeting" style="font-size: 18px; color: #333; margin-bottom: 20px;">
+                                Hi <strong style="color: #667eea;">{{CustomerName}}</strong>,
+                            </p>
+                            
+                            <!-- Message -->
+                            <p class="message" style="font-size: 16px; color: #555; line-height: 1.8; margin-bottom: 30px;">
+                                We're thrilled to share some pawsome news! 🐾 A special gift card has been created just for you! Treat your furry friend to something amazing from our collection of premium toys, treats, grooming essentials, and more.
+                            </p>
+                            
+                            <!-- Gift Code Section -->
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td align="center">
+                                        <div class="gift-code-section" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 15px; padding: 30px; text-align: center; margin: 30px 0; box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3); position: relative;">
+                                            <p class="gift-code-label" style="color: white; font-size: 14px; font-weight: 500; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">
+                                                Your Gift Card Code
+                                            </p>
+                                            <div class="gift-code" style="background: white; color: #f5576c; font-size: 32px; font-weight: 700; padding: 15px 30px; border-radius: 10px; display: inline-block; letter-spacing: 3px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); font-family: 'Courier New', monospace;">
+                                                {{GiftCode}}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <!-- CTA Button -->
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td align="center" style="padding: 20px 0;">
+                                        <a href="https://www.pinkpaws.co.in/" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #FF7A59 0%, #FF5733 100%); color: white; text-decoration: none; font-size: 18px; font-weight: 600; padding: 16px 40px; border-radius: 50px; box-shadow: 0 10px 30px rgba(255, 122, 89, 0.4);">
+                                            🎁 Redeem Your Gift Card
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <!-- Details Card -->
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <div class="details-card" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); border-radius: 15px; padding: 25px; margin: 30px 0;">
+                                            <table width="100%" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td width="45%" align="center" class="detail-item">
+                                                        <p class="detail-label" style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 5px 0; font-weight: 500;">
+                                                            💰 Balance
+                                                        </p>
+                                                        <p class="detail-value" style="font-size: 24px; font-weight: 700; color: #333; margin: 0;">
+                                                            ₹{{Balance}}
+                                                        </p>
+                                                    </td>
+                                                    <td width="10%" align="center">
+                                                        <div class="divider" style="width: 1px; height: 40px; background: rgba(0,0,0,0.1); margin: 0 auto;"></div>
+                                                    </td>
+                                                    <td width="45%" align="center" class="detail-item">
+                                                        <p class="detail-label" style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 5px 0; font-weight: 500;">
+                                                            📅 Expires On
+                                                        </p>
+                                                        <p class="detail-value" style="font-size: 24px; font-weight: 700; color: #333; margin: 0;">
+                                                            {{ExpiryDate}}
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <!-- Features -->
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <div class="features" style="margin: 30px 0;">
+                                            <table width="100%" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td width="33%" align="center" class="feature-item" style="padding: 15px;">
+                                                        <div class="feature-icon" style="font-size: 40px; margin-bottom: 10px;">🛍️</div>
+                                                        <p class="feature-text" style="font-size: 13px; color: #666; font-weight: 500; margin: 0;">Shop Premium Products</p>
+                                                    </td>
+                                                    <td width="33%" align="center" class="feature-item" style="padding: 15px;">
+                                                        <div class="feature-icon" style="font-size: 40px; margin-bottom: 10px;">🚚</div>
+                                                        <p class="feature-text" style="font-size: 13px; color: #666; font-weight: 500; margin: 0;">Free Shipping on order above ₹500</p>
+                                                    </td>
+                                                    <td width="33%" align="center" class="feature-item" style="padding: 15px;">
+                                                        <div class="feature-icon" style="font-size: 40px; margin-bottom: 10px;">💯</div>
+                                                        <p class="feature-text" style="font-size: 13px; color: #666; font-weight: 500; margin: 0;">Quality Guaranteed</p>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td class="footer" style="background: #2d3748; color: white; padding: 30px; text-align: center; border-radius: 0 0 20px 20px;">
+                            
+                            <!-- Support -->
+                            <p style="font-size: 14px; margin: 10px 0;">
+                                Need help? We're here for you! 💬
+                            </p>
+                            <p style="font-size: 14px; margin: 10px 0;">
+                                Contact us at <a href="mailto:{{SupportEmail}}" style="color: #FF7A59; text-decoration: none; font-weight: 600;">{{SupportEmail}}</a>
+                            </p>
+                            
+                            <!-- Footer Links -->
+                            <div class="footer-links" style="margin: 20px 0;">
+                                <a href="https://www.pinkpaws.co.in/" class="footer-link" style="color: #FF7A59; text-decoration: none; margin: 0 10px; font-weight: 500;">Shop Now</a>
+                                <span style="color: #a0aec0;">|</span>
+                                <a href="https://www.pinkpaws.co.in/terms-of-use/" class="footer-link" style="color: #FF7A59; text-decoration: none; margin: 0 10px; font-weight: 500;">Terms & Conditions</a>
+                                <span style="color: #a0aec0;">|</span>
+                                <a href="https://www.pinkpaws.co.in/privacy-policy/" class="footer-link" style="color: #FF7A59; text-decoration: none; margin: 0 10px; font-weight: 500;">Privacy Policy</a>
+                            </div>
+                            
+                            <!-- Copyright -->
+                            <p class="copyright" style="font-size: 12px; color: #a0aec0; margin-top: 20px;">
+                                &copy; {{Year}} Mignonee Pinkpaws Pet Care Private Limited®<br>
+                                All rights reserved. Made with ❤️ for pets and their humans.
+                            </p>
+                            
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

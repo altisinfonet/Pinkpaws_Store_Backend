@@ -1,0 +1,2297 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters", "fullTextSearch"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  pink_id                      BigInt?
+  id                           BigInt                    @id @default(autoincrement()) @db.BigInt
+  name                         String?                   @db.VarChar(150)
+  slug                         String                    @unique @db.VarChar(150)
+  permalink                    String?                   @db.VarChar(255)
+  date_created                 DateTime                  @default(now())
+  date_created_gmt             DateTime                  @default(now())
+  date_modified                DateTime                  @updatedAt
+  date_modified_gmt            DateTime                  @updatedAt
+  type_id                      BigInt?
+  type                         ProductType?              @relation(fields: [type_id], references: [id])
+  status_id                    BigInt                    @default(3)
+  status                       Status                    @relation(fields: [status_id], references: [id])
+  featured                     Boolean?                  @default(false)
+  catalog_visibility_id        BigInt?
+  catalog_visibility           ProductCatalogVisibility? @relation(fields: [catalog_visibility_id], references: [id])
+  hsn_id                       BigInt?
+  hsn                          GST?                      @relation(fields: [hsn_id], references: [id])
+  description                  String?
+  short_description            String?
+  sku                          String?
+  // sku                          String?                   @unique
+  itemCode                     String?                   @unique
+  price                        Float                     @default(0)
+  regular_price                Float                     @default(0)
+  sale_price                   String?
+  // discount_amount              Int                       @default(0)
+  discount_amount              Decimal?                  @default(0) @db.Decimal(10, 2)
+  discount_id                  BigInt?
+  discount                     Discount?                 @relation(fields: [discount_id], references: [id])
+  discount_value               Int?
+  date_on_sale_from            DateTime?
+  date_on_sale_from_gmt        DateTime?
+  date_on_sale_to              DateTime?
+  date_on_sale_to_gmt          DateTime?
+  price_html                   String?
+  on_sale                      Boolean?
+  purchasable                  Boolean?
+  total_sales                  Int?
+  virtual                      Boolean                   @default(false)
+  downloadable                 Boolean                   @default(false)
+  downloads                    ProductDownload[]
+  download_limit               Int                       @default(-1)
+  download_expiry              Int                       @default(-1)
+  external_url                 String?
+  button_text                  String?
+  tax_status                   String?
+  tax_class                    String?
+  manage_stock                 Boolean                   @default(true)
+  stock_quantity               Int?
+  stock_status_id              BigInt?
+  stock_status                 ProductStockStatus?       @relation(fields: [stock_status_id], references: [id])
+  // backorder_id                 BigInt?
+  // backorders                   Backorder?                @relation(fields: [backorder_id], references: [id])
+  backorders                   BackorderEnum             @default(NO)
+  backorders_allowed           Boolean                   @default(false)
+  backordered                  Boolean                   @default(false)
+  backorder__availability_date DateTime?
+  sold_individually            Boolean                   @default(false)
+  weight                       String?
+  weight_unit                  String?
+  dimensions                   ProductDimension?
+  shipping_required            Boolean                   @default(false)
+  shipping_taxable             Boolean                   @default(false)
+  shipping_class_id            BigInt?                   @unique
+  shipping_class               ProductShippingClass?     @relation(fields: [shipping_class_id], references: [id])
+  reviews_allowed              Boolean                   @default(true)
+  average_rating               String?
+  rating_count                 Int?
+  returnable                   Boolean                   @default(false)
+  importer_name                String?
+  country_of_origin            String?
+  low_stock_threshold          Int?                      @default(0)
+  genesys_stock_update_paylaod String?
+  genesys_item_update_payload  String?
+  total_stock_quantity         Int?
+  max_price                    Decimal?                  @default(0) @db.Decimal(10, 2)
+  min_price                    Decimal?                  @default(0) @db.Decimal(10, 2)
+  bundle_enable                Boolean                   @default(false)
+  // related_ids           array
+  // upsell_ids            array
+  // cross_sell_ids        array
+  parent                       BigInt?
+  parent_relation              Product?                  @relation("parent", fields: [parent], references: [id])
+  sub_products                 Product[]                 @relation("parent")
+
+  purchase_note           String?
+  deleted_at              Boolean                   @default(false)
+  categories              ProductCategory[]
+  tags                    ProductTags[]
+  images                  ProductImage[]
+  attributes              ProductAttribute[]
+  default_attributes      ProductDefaultAttribute[]
+  product_videos          ProductVideo[]
+  // variations            array
+  // grouped_products      array
+  menu_order              Int?
+  product_attribute_items ProductAttributeItem[]
+  meta_data               ProductMetaData[]
+
+  productTerms                  ProductToProductTerm[]
+  variations                    ProductVariation[]
+  // feature_section FeatureSection[]
+  batch_available               Boolean                      @default(false)
+  order_product_lookup          Order_product_lookup[]
+  cart                          Cart[]
+  newArrivals                   NewArrivalProduct[]
+  bestSelling                   BestSellingProduct[]
+  NewArrivalProducts            NewArrivalProducts[]
+  BestSellingProducts           BestSellingProducts[]
+  FeaturedProducts              FeaturedProducts[]
+  restrictionWithCategoiesId    BigInt?                      @db.BigInt
+  restrictionWithOutCategoiesId BigInt?                      @db.BigInt
+  restrictionWithProducts       restrictionWithProducts[]
+  restrictionWithOutProducts    restrictionWithOutProducts[]
+  userWishList                  userWishList[]
+  userReview                    userReview[]
+  Offer                         Offer[]
+  notify_mes                    notifyMe[]
+  featureSectionProducts        FeatureSectionProduct[]
+  // ProductArticlesGenesys        ProductArticlesGenesys[]
+  bundle                        ProductBundle[]
+
+  @@unique([id])
+  @@index([id, sku])
+  @@map("tbl_products")
+}
+
+model ProductBundle {
+  id                   BigInt                 @id @default(autoincrement()) @db.BigInt
+  bundle_size          Int
+  discount_type        CouponSchema?
+  amount               Int?
+  product_id           BigInt?                @db.BigInt
+  Product              Product?               @relation(fields: [product_id], references: [id])
+  Cart                 Cart[]
+  Order_product_lookup Order_product_lookup[]
+
+  @@unique([id])
+  @@index([id])
+  @@map("tbl_product_bundle")
+}
+
+model ProductStocks {
+  id                           BigInt    @id @default(autoincrement()) @db.BigInt
+  item_code                    String
+  closing_stock_qty            Float
+  site_code                    Int
+  lastmodifiedon               DateTime
+  min_expiry_date              DateTime?
+  max_expiry_date              DateTime?
+  genesys_stock_update_paylaod String?
+
+  @@unique([id])
+  @@map("tbl_product_stocks")
+}
+
+model ProductArticlesGenesys {
+  id            BigInt   @id @default(autoincrement()) @db.BigInt
+  article_name  String
+  article_code  BigInt   @unique
+  // product_id    BigInt?
+  // product       Product? @relation(fields: [product_id], references: [id])
+  date_created  DateTime @default(now())
+  date_modified DateTime @updatedAt
+
+  @@unique([id])
+  @@index([id, article_code])
+  @@map("tbl_product_article_genesys")
+}
+
+model TempProductGenesys {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  request    String   @db.Text()
+  event_name String?
+  created_at DateTime @default(now())
+
+  @@unique([id])
+  @@map("tbl_temp_product_genesys")
+}
+
+model ProductType {
+  id               BigInt             @id @default(autoincrement()) @db.BigInt
+  title            String
+  products         Product[]
+  deleted_at       Boolean            @default(false)
+  ProductVariation ProductVariation[]
+
+  @@map("tbl_product_types")
+}
+
+model ProductVideoType {
+  id         BigInt         @id @default(autoincrement()) @db.BigInt
+  title      String?
+  videos     ProductVideo[]
+  deleted_at Boolean        @default(false)
+
+  @@map("tbl_product_video_types")
+}
+
+model ProductVideo {
+  id            BigInt            @id @default(autoincrement()) @db.BigInt
+  video_type_id BigInt?
+  video_type    ProductVideoType? @relation(fields: [video_type_id], references: [id])
+  url           String?
+  product_id    BigInt
+  product       Product           @relation(fields: [product_id], references: [id])
+
+  @@map("tbl_product_videos")
+}
+
+model Status {
+  id                       BigInt                     @id @default(autoincrement()) @db.BigInt
+  title                    String
+  products                 Product[]
+  ProductCategory          ProductCategory[]
+  ProductTags              ProductTags[]
+  ProductAttribute         ProductAttribute[]
+  ProductAttributeTerm     ProductAttributeTerm[]
+  ProductVariation         ProductVariation[]
+  User                     User[]
+  UserDataRequest          UserDataRequest[]
+  HomeBanner               HomeBanner[]
+  // PopularBrand         PopularBrand[]
+  // ExploreCategory      ExploreCategory[]
+  // FeactureSection      FeactureSection[]
+  BestSellerBanner         BestSellerBanner[]
+  // Recommend            Recommend[]
+  // DiffLease            DiffLease[]
+  PageMeta                 PageMeta[]
+  DiffLease                DiffLease[]
+  // PopularBrand         PopularBrand[]
+  FeatureSection           FeatureSection[]
+  blogCategory             blogCategory[]
+  blogTags                 blogTags[]
+  blog                     blog[]
+  FAQ                      FAQ[]
+  FAQModule                FAQModule[]
+  OrderCancellationReasons OrderCancellationReasons[]
+
+  @@map("tbl_status")
+}
+
+model ProductCatalogVisibility {
+  id       BigInt    @id @default(autoincrement()) @db.BigInt
+  title    String
+  products Product[]
+
+  @@map("tbl_product_catalog_visibilities")
+}
+
+model ActivityStatus {
+  id       BigInt      @id @default(autoincrement()) @db.BigInt
+  title    String
+  giftCard GiftCard[]
+  coupon   NewCoupon[]
+  pages    Pages[]
+
+  @@map("tbl_activity_status")
+}
+
+model ProductStockStatus {
+  id               BigInt             @id @default(autoincrement()) @db.BigInt
+  title            String
+  products         Product[]
+  ProductVariation ProductVariation[]
+
+  @@map("tbl_product_stock_status")
+}
+
+model Backorder {
+  id    BigInt @id @default(autoincrement()) @db.BigInt
+  title String
+  // Products         Product[]
+  // ProductVariation ProductVariation[]
+
+  @@map("tbl_product_backorders")
+}
+
+model ProductCategory {
+  pink_id                     BigInt?
+  id                          BigInt                        @id @default(autoincrement()) @db.BigInt
+  name                        String
+  slug                        String                        @unique
+  parent                      BigInt?
+  parent_relation             ProductCategory?              @relation("parent", fields: [parent], references: [id])
+  sub_categories              ProductCategory[]             @relation("parent")
+  description                 String?
+  display                     CategoryDisplay               @default(default)
+  show_home_page              Boolean?                      @default(false)
+  image                       String?
+  status_id                   BigInt                        @default(1)
+  status                      Status                        @relation(fields: [status_id], references: [id])
+  count                       Int                           @default(0)
+  rank                        Int?
+  sub_rank                    Int?
+  parent_one                  BigInt?
+  group_code_genesys          BigInt?                       @unique
+  products                    Product[]
+  diff_lease_categories       DiffLease[]
+  deleted_at                  Boolean                       @default(false)
+  restrictionWithCategoies    restrictionWithCategoies[]
+  restrictionWithOutCategoies restrictionWithOutCategoies[]
+  ShowHomePageCategory        ShowHomePageCategory[]
+  homePageCatCategory         homePageCatCategory[]
+  categoryBrandRankings       CategoryBrandRanking[]
+
+  @@map("tbl_product_categories")
+}
+
+model ShowHomePageCategory {
+  id          BigInt          @id @default(autoincrement()) @db.BigInt
+  category_id BigInt          @unique
+  category    ProductCategory @relation(fields: [category_id], references: [id])
+  rank        Int
+  created_at  DateTime        @default(now())
+
+  @@map("tbl_show_home_page_category")
+}
+
+model ProductDownload {
+  id                 BigInt            @id @default(autoincrement()) @db.BigInt
+  name               String
+  file               String
+  product            Product           @relation(fields: [product_id], references: [id])
+  product_id         BigInt
+  ProductVariation   ProductVariation? @relation(fields: [productVariationId], references: [id])
+  productVariationId BigInt?           @db.BigInt
+
+  @@map("tbl_product_downloads")
+}
+
+model ProductTags {
+  pink_id     BigInt?
+  id          BigInt  @id @default(autoincrement()) @db.BigInt
+  name        String
+  slug        String  @unique
+  description String?
+  status_id   BigInt  @default(1)
+  status      Status  @relation(fields: [status_id], references: [id])
+  count       Int     @default(0)
+  deleted_at  Boolean @default(false)
+
+  products Product[]
+
+  @@map("tbl_product_tags")
+}
+
+model ProductImage {
+  pink_id           BigInt?
+  id                BigInt   @id @default(autoincrement()) @db.BigInt
+  date_created      DateTime @default(now())
+  date_created_gmt  DateTime @default(now())
+  date_modified     DateTime @updatedAt
+  date_modified_gmt DateTime @updatedAt
+  src               String
+  name              String
+  alt               String?
+  product           Product  @relation(fields: [product_id], references: [id])
+  product_id        BigInt
+  main_image        Boolean  @default(false)
+  display_rank      Int      @default(1)
+  deleted_at        Boolean  @default(false)
+
+  @@map("tbl_product_images")
+}
+
+model ProductAttribute {
+  pink_id                BigInt?
+  id                     BigInt                 @id @default(autoincrement()) @db.BigInt
+  name                   String
+  slug                   String                 @unique
+  type                   String?
+  order_by               String?
+  has_archives           Boolean                @default(false)
+  position               Int?
+  visible                Boolean                @default(false)
+  variation              Boolean                @default(false)
+  product_attribute_item ProductAttributeItem[]
+  status_id              BigInt                 @default(1)
+  status                 Status                 @relation(fields: [status_id], references: [id])
+  deleted_at             Boolean                @default(false)
+
+  options  ProductAttributeTerm[]
+  products Product[]
+
+  productTerms                  ProductToProductTerm[]
+  ProductVariations             ProductVariation[]
+  ProductVariationToProductTerm ProductVariationToProductTerm[]
+  PopularAttributes             PopularAttributes[]
+
+  @@map("tbl_product_attributes")
+}
+
+model ProductAttributeItem {
+  id           BigInt           @id @default(autoincrement()) @db.BigInt
+  attribute_id BigInt
+  attribute    ProductAttribute @relation(fields: [attribute_id], references: [id])
+  visible      Boolean          @default(false)
+  variation    Boolean          @default(false)
+  product_id   BigInt
+  product      Product          @relation(fields: [product_id], references: [id])
+
+  @@map("tbl_product_attribute_items")
+}
+
+model ProductAttributeTerm {
+  pink_id                       BigInt?
+  id                            BigInt                          @id @default(autoincrement()) @db.BigInt
+  name                          String
+  slug                          String                          @unique
+  description                   String?
+  menu_order                    Int?
+  count                         Int?                            @default(0)
+  product_attribute_id          BigInt
+  product_attribute             ProductAttribute                @relation(fields: [product_attribute_id], references: [id], onDelete: Cascade)
+  status_id                     BigInt                          @default(1)
+  status                        Status                          @relation(fields: [status_id], references: [id])
+  show_home_page                Boolean?                        @default(false)
+  term_rank                     Int?
+  rank                          Int?                            @default(0)
+  deleted_at                    Boolean                         @default(false)
+  productTerms                  ProductToProductTerm[]
+  ProductVariationToProductTerm ProductVariationToProductTerm[]
+  // popular_brands                PopularBrand[]
+  productTermImage              ProductTermImage?
+  PopularAttributes             PopularAttributes[]
+  categoryBrandRankings         CategoryBrandRanking[]
+
+  @@map("tbl_product_attribute_terms")
+}
+
+model CategoryBrandRanking {
+  id            BigInt                @id @default(autoincrement()) @db.BigInt
+  category_id   BigInt?
+  brand_term_id BigInt?
+  rank          Int // 1 = highest priority
+  category      ProductCategory?      @relation(fields: [category_id], references: [id])
+  brand         ProductAttributeTerm? @relation(fields: [brand_term_id], references: [id])
+
+  @@unique([category_id, brand_term_id])
+  @@map("tbl_category_brand_rankings")
+}
+
+model ProductToProductTerm {
+  id           BigInt               @id @default(autoincrement())
+  product      Product              @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  product_id   BigInt
+  attribute    ProductAttribute     @relation(fields: [attribute_id], references: [id])
+  attribute_id BigInt
+  term         ProductAttributeTerm @relation(fields: [term_id], references: [id])
+  term_id      BigInt
+  deleted_at   Boolean              @default(false)
+
+  @@map("tbl_product_to_product_terms")
+}
+
+model ProductDefaultAttribute {
+  id         BigInt  @id @default(autoincrement()) @db.BigInt
+  name       String
+  // option String
+  product    Product @relation(fields: [product_id], references: [id])
+  product_id BigInt
+
+  @@map("tbl_product_default_attributes")
+}
+
+model ProductMetaData {
+  pink_id            BigInt
+  id                 BigInt            @id @default(autoincrement()) @db.BigInt
+  key                String
+  value              String
+  product            Product           @relation(fields: [product_id], references: [id])
+  product_id         BigInt
+  ProductVariation   ProductVariation? @relation(fields: [productVariationId], references: [id])
+  productVariationId BigInt?           @db.BigInt
+
+  @@map("tbl_product_meta_datas")
+}
+
+model ProductDimension {
+  id                 BigInt            @id @default(autoincrement()) @db.BigInt
+  length             String?
+  width              String?
+  height             String?
+  dimension_unit     String?
+  product            Product?          @relation(fields: [product_id], references: [id])
+  product_id         BigInt?           @unique
+  ProductVariation   ProductVariation? @relation(fields: [productVariationId], references: [id])
+  productVariationId BigInt?           @unique @db.BigInt
+
+  @@map("tbl_product_dimensions")
+}
+
+model ProductShippingClass {
+  id               BigInt             @id @default(autoincrement()) @db.BigInt
+  name             String
+  slug             String             @unique
+  description      String?
+  count            Int?
+  Product          Product?
+  ProductVariation ProductVariation[]
+
+  @@map("tbl_product_shipping_classes")
+}
+
+model ProductVariation {
+  // pink_id               BigInt                          @unique
+  pink_id                      BigInt?                         @unique
+  id                           BigInt                          @id @default(autoincrement()) @db.BigInt
+  permalink                    String?                         @db.VarChar(255)
+  date_created                 DateTime                        @default(now())
+  date_created_gmt             DateTime                        @default(now())
+  date_modified                DateTime                        @updatedAt
+  date_modified_gmt            DateTime                        @updatedAt
+  type_id                      BigInt?
+  type                         ProductType?                    @relation(fields: [type_id], references: [id])
+  status_id                    BigInt                          @default(1)
+  status                       Status                          @relation(fields: [status_id], references: [id])
+  featured                     Boolean?                        @default(false)
+  description                  String?
+  sku                          String?
+  // sku                          String?               @unique
+  itemCode                     String?                         @unique
+  price                        String
+  regular_price                String
+  sale_price                   String?
+  // discount_amount              Int                       @default(0)
+  discount_amount              Decimal?                        @default(0) @db.Decimal(10, 2)
+  discount_id                  BigInt?
+  discount                     Discount?                       @relation(fields: [discount_id], references: [id])
+  date_on_sale_from            DateTime?
+  date_on_sale_from_gmt        DateTime?
+  date_on_sale_to              DateTime?
+  date_on_sale_to_gmt          DateTime?
+  price_html                   String?
+  on_sale                      Boolean?
+  purchasable                  Boolean?
+  total_sales                  Int?
+  virtual                      Boolean                         @default(false)
+  downloadable                 Boolean                         @default(false)
+  downloads                    ProductDownload[]
+  download_limit               Int                             @default(-1)
+  download_expiry              Int                             @default(-1)
+  external_url                 String?
+  button_text                  String?
+  tax_status                   String?
+  tax_class                    String?
+  manage_stock                 Boolean                         @default(true)
+  stock_quantity               Int?
+  stock_status_id              BigInt?
+  stock_status                 ProductStockStatus?             @relation(fields: [stock_status_id], references: [id])
+  // backorder_id          BigInt?
+  // backorders            Backorder?                      @relation(fields: [backorder_id], references: [id])
+  backorders                   String?
+  backorders_allowed           Boolean                         @default(false)
+  backordered                  Boolean                         @default(false)
+  sold_individually            Boolean                         @default(false)
+  weight                       String?
+  weight_unit                  String?
+  dimensions                   ProductDimension?
+  shipping_required            Boolean                         @default(false)
+  shipping_taxable             Boolean                         @default(false)
+  shipping_class_id            BigInt?
+  shipping_class               ProductShippingClass?           @relation(fields: [shipping_class_id], references: [id])
+  reviews_allowed              Boolean                         @default(true)
+  average_rating               String?
+  rating_count                 Int?
+  length                       Float?
+  height                       Float?
+  width                        Float?
+  availability_date            DateTime                        @default(now())
+  // related_ids           array
+  // upsell_ids            array
+  // cross_sell_ids        array
+  parent_one                   BigInt?
+  purchase_note                String?
+  enable                       Boolean                         @default(false)
+  deleted_at                   Boolean                         @default(false)
+  genesys_stock_update_paylaod String?
+  genesys_item_update_payload  String?
+  display_rank                 Int?                            @default(1)
+  attributes                   ProductAttribute[]
+  // variations            array
+  // grouped_products      array
+  batch_available              Boolean                         @default(false)
+  menu_order                   Int?
+  meta_data                    ProductMetaData[]
+  product                      Product                         @relation(fields: [product_id], references: [id])
+  product_id                   BigInt                          @db.BigInt
+  image                        ProductVariationImage?
+  productVariationTerms        ProductVariationToProductTerm[]
+  order_product_lookup         Order_product_lookup[]
+  cart                         Cart[]
+  notifyMe                     notifyMe[]
+
+  @@unique([id])
+  @@index([id, sku])
+  @@map("tbl_product_variations")
+}
+
+model ProductVariationImage {
+  pink_id              BigInt?
+  id                   BigInt            @id @default(autoincrement()) @db.BigInt
+  date_created         DateTime          @default(now())
+  date_created_gmt     DateTime          @default(now())
+  date_modified        DateTime          @updatedAt
+  date_modified_gmt    DateTime          @updatedAt
+  src                  String
+  name                 String
+  alt                  String?
+  product              ProductVariation? @relation(fields: [product_variation_id], references: [id])
+  product_variation_id BigInt            @unique
+  deleted_at           Boolean           @default(false)
+
+  @@map("tbl_product_variation_images")
+}
+
+model ProductVariationToProductTerm {
+  id                     BigInt               @id @default(autoincrement())
+  attribute              ProductAttribute     @relation(fields: [attribute_variation_id], references: [id])
+  attribute_variation_id BigInt
+  term                   ProductAttributeTerm @relation(fields: [term_variation_id], references: [id])
+  term_variation_id      BigInt
+  deleted_at             Boolean              @default(false)
+  product_veiration      ProductVariation?    @relation(fields: [product_variation_id], references: [id])
+  product_variation_id   BigInt?              @db.BigInt
+
+  @@map("tbl_product_variation_to_product_terms")
+}
+
+model ProductTermImage {
+  id      BigInt                @id @default(autoincrement()) @db.BigInt
+  image   String?
+  term_id BigInt?               @unique
+  term    ProductAttributeTerm? @relation(fields: [term_id], references: [id])
+
+  @@map("tbl_product_term_images")
+}
+
+model PopularSearch {
+  id          BigInt   @id @default(autoincrement()) @db.BigInt
+  searchterm  String?
+  searchcount Int      @default(1)
+  reg_date    DateTime @default(now())
+  ses_id      String?
+  userid      BigInt   @default(0) @db.BigInt
+
+  @@index([reg_date, userid, ses_id])
+  @@map("pp_wopl_saved_search")
+}
+
+model Role {
+  id                BigInt   @id @default(autoincrement()) @db.BigInt
+  date_created      DateTime @default(now())
+  date_created_gmt  DateTime @default(now())
+  date_modified     DateTime @updatedAt
+  date_modified_gmt DateTime @updatedAt
+  label             String
+  deleted_at        Boolean  @default(false)
+  users             User[]
+
+  @@map("tbl_roles")
+}
+
+model User {
+  pink_id             BigInt
+  id                  BigInt                @id @default(autoincrement()) @db.BigInt
+  username            String                @unique
+  password            String?               @db.Text()
+  role_id             BigInt
+  role                Role                  @relation(fields: [role_id], references: [id])
+  other_roles         String?               @db.Text()
+  first_name          String
+  last_name           String
+  display_name        String?
+  nick_name           String?
+  email               String?
+  phone_no            String?
+  account_deleted     Boolean               @default(false)
+  avatar_url          String?
+  date_created        DateTime              @default(now())
+  date_created_gmt    DateTime              @default(now())
+  date_modified       DateTime              @updatedAt
+  date_modified_gmt   DateTime              @updatedAt
+  deleted_at          Boolean               @default(false)
+  billing             UserBillingAddress[]
+  shipping            UserShippingAddress[]
+  status_id           BigInt                @default(1)
+  status              Status                @relation(fields: [status_id], references: [id])
+  order_notes         Order_notes[]
+  order               Order[]
+  cart                Cart[]
+  AbandonedCart       AbandonedCart[]
+  testimonials        Testimonial[]
+  userUsageCoupon     userUsageCoupon[]
+  userWishList        userWishList[]
+  userReview          userReview[]
+  CartItemHolding     CartItemHolding?
+  wallet              Wallet[]
+  GiftAmount          GiftAmount[]
+  walletTransactions  walletTransaction[]
+  blogs               blog[]
+  user_token          UserToken[]
+  notifyMe            notifyMe[]
+  // userSetting        UserSetting
+  userSetting         UserSetting[]
+  user_fcm_tokens     UserFCMToken[]
+  UserDataRequest     UserDataRequest[]
+  Order_refunds       Order_refunds[]
+  appReview           appReview[]
+  giftCardWallet      GiftCardWallet[]
+  giftcardTransaction GiftcardTransaction[]
+  GiftCard            GiftCard[]
+  GiftCardRedemption  GiftCardRedemption[]
+  GiftCardAssignment  GiftCardAssignment[]
+
+  @@index([email, id, phone_no])
+  @@map("tbl_users")
+}
+
+model ResetPassword {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  email      String
+  token      String
+  token_used Boolean  @default(false)
+  created_at DateTime @default(now())
+  expired_at DateTime @default(now())
+
+  @@map("tbl_reset_password")
+}
+
+model UserSettingCategory {
+  id              BigInt                @id @default(autoincrement()) @db.BigInt
+  name            String
+  key             String                @unique
+  checked         Boolean               @default(false)
+  parent          BigInt?
+  parent_relation UserSettingCategory?  @relation("parent", fields: [parent], references: [id])
+  sub_categories  UserSettingCategory[] @relation("parent")
+  UserSetting     UserSetting[]
+
+  @@map("tbl_user_setting_categories")
+}
+
+model UserDataRequest {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  user_id    BigInt
+  user       User     @relation(fields: [user_id], references: [id])
+  user_email String
+  status_id  BigInt
+  status     Status   @relation(fields: [status_id], references: [id])
+  created_at DateTime @default(now())
+
+  @@index([id])
+  @@map("tbl_user_data_request")
+}
+
+model UserFCMToken {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  user_id    BigInt
+  user       User     @relation(fields: [user_id], references: [id])
+  token      String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("tbl_user_fcm_tokens")
+}
+
+model UserSetting {
+  id                       BigInt              @id @default(autoincrement()) @db.BigInt
+  user_id                  BigInt
+  user                     User                @relation(fields: [user_id], references: [id])
+  user_setting_category_id BigInt
+  user_setting_category    UserSettingCategory @relation(fields: [user_setting_category_id], references: [id])
+  // metadata                 String
+  created_at               DateTime            @default(now())
+  updated_at               DateTime            @updatedAt
+
+  @@map("tbl_user_settings")
+}
+
+model UserToken {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  user_id    BigInt?
+  user       User?    @relation(fields: [user_id], references: [id])
+  token      String
+  visitor_id String?
+  ex_date    DateTime
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("tbl_user_tokens")
+}
+
+model UserBillingAddress {
+  id        BigInt @id @default(autoincrement()) @db.BigInt
+  user_id   BigInt
+  user      User   @relation(fields: [user_id], references: [id])
+  meta_data String @db.Text()
+
+  @@index([user_id])
+  @@map("tbl_users_billing_addresses")
+}
+
+model UserShippingAddress {
+  id        BigInt @id @default(autoincrement()) @db.BigInt
+  user_id   BigInt
+  user      User   @relation(fields: [user_id], references: [id])
+  meta_data String @db.Text()
+
+  @@index([user_id])
+  @@map("tbl_users_shipping_addresses")
+}
+
+model BikerDeliveryPincode {
+  id                BigInt         @id @default(autoincrement()) @db.BigInt
+  pincode           String         @db.Text()
+  message           String         @db.Text()
+  store_location_id BigInt?
+  store_location    StoreLocation? @relation(fields: [store_location_id], references: [id])
+  created_at        DateTime       @default(now())
+  updated_at        DateTime       @updatedAt
+
+  @@map("tbl_biker_delivery_pincode")
+}
+
+model userWishList {
+  id         BigInt       @id @default(autoincrement()) @db.BigInt
+  user_id    BigInt
+  user       User         @relation(fields: [user_id], references: [id])
+  product_id BigInt
+  product    Product      @relation(fields: [product_id], references: [id])
+  list_type  WishListType
+  created_at DateTime     @default(now())
+  updated_at DateTime     @updatedAt
+
+  @@index([id, product_id])
+  @@map("tbl_user_wish_lists")
+}
+
+model userReview {
+  id              BigInt            @id @default(autoincrement()) @db.BigInt
+  user_id         BigInt
+  user            User              @relation(fields: [user_id], references: [id])
+  item_rating     Float
+  description     String?           @db.Text()
+  review_status   ReviewStatus      @default(PENDING)
+  anonymous       Boolean           @default(false)
+  product_id      BigInt
+  product         Product           @relation(fields: [product_id], references: [id])
+  userReviewImage userReviewImage[]
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+
+  @@map("tbl_user_reviews")
+}
+
+model appReview {
+  id           BigInt   @id @default(autoincrement()) @db.BigInt
+  user_id      BigInt
+  user         User     @relation(fields: [user_id], references: [id])
+  eligible     Boolean
+  isClosed     Boolean  @default(false)
+  review_given Boolean
+  review       String?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("tbl_app_reviews")
+}
+
+model adminLog {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  note       String   @db.Text()
+  field      String?
+  status     String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([id])
+  @@map("tbl_admin_log")
+}
+
+model userReviewPermisssion {
+  id   BigInt @id @default(autoincrement()) @db.BigInt
+  code Int    @default(2)
+
+  @@map("tbl_user_review_permissions")
+}
+
+//  1 - verified buyer
+//  2 - verified user
+
+model userReviewImage {
+  id                BigInt     @id @default(autoincrement()) @db.BigInt
+  date_created      DateTime   @default(now())
+  date_created_gmt  DateTime   @default(now())
+  date_modified     DateTime   @updatedAt
+  date_modified_gmt DateTime   @updatedAt
+  src               String
+  name              String
+  alt               String?
+  user_review_id    BigInt
+  user              userReview @relation(fields: [user_review_id], references: [id])
+  deleted_at        Boolean    @default(false)
+
+  @@map("tbl_user_review_images")
+}
+
+model walletTransaction {
+  pink_id           BigInt?         @unique
+  id                BigInt          @id @default(autoincrement()) @db.BigInt
+  order_id          String?
+  payment_id        String?
+  amount            Float           @default(0)
+  remarks           String?
+  platform_order_id String?
+  platform          String?
+  order_wallet_id   BigInt?
+  order_wallet      OrderWallet?    @relation(fields: [order_wallet_id], references: [id])
+  transaction_type  TransactionType
+  current_amount    Float           @default(0)
+  currency          String?
+  payment_method    String?
+  transaction_id    String?
+  user_id           BigInt?         @db.BigInt
+  user              User?           @relation(fields: [user_id], references: [id])
+  created_at        DateTime        @default(now())
+
+  @@index([id])
+  @@map("tbl_wallet_transactions")
+}
+
+model archivedWalletTransaction {
+  pink_id          BigInt?         @unique
+  id               BigInt          @id @default(autoincrement()) @db.BigInt
+  order_id         String?
+  payment_id       String?
+  amount           Float           @default(0)
+  remarks          String?
+  order_wallet_id  BigInt?
+  transaction_type TransactionType
+  current_amount   Float           @default(0)
+  currency         String?
+  payment_method   String?
+  transaction_id   String?
+  user_id          BigInt?         @db.BigInt
+  created_at       DateTime        @default(now())
+
+  @@index([id])
+  @@map("tbl_archived_wallet_transactions")
+}
+
+model Wallet {
+  id           BigInt  @id @default(autoincrement()) @db.BigInt
+  user_id      BigInt? @db.BigInt
+  User         User?   @relation(fields: [user_id], references: [id])
+  total_amount Float   @default(0)
+
+  @@index([id])
+  @@map("tbl_wallets")
+}
+
+model GiftCardWallet {
+  id      BigInt  @id @default(autoincrement()) @db.BigInt
+  user_id BigInt  @unique @db.BigInt
+  user    User    @relation(fields: [user_id], references: [id])
+  amount  Decimal @default(0) @db.Decimal(8, 2)
+
+  @@index([id])
+  @@map("tbl_giftcard_wallet")
+}
+
+model GiftCard {
+  id                  BigInt                @id @default(autoincrement()) @db.BigInt
+  code                String                @unique
+  amount              Decimal               @default(0) @db.Decimal(8, 2)
+  balance             Decimal               @default(0) @db.Decimal(8, 2)
+  min_order_value     Decimal?              @default(0) @db.Decimal(8, 2)
+  redeemed            Boolean               @default(false)
+  assigned_to_someone Boolean               @default(false)
+  description         String?
+  status_id           BigInt
+  status              ActivityStatus        @relation(fields: [status_id], references: [id])
+  giftcardTransaction GiftcardTransaction[]
+  expire_at           DateTime
+  created_at          DateTime              @default(now())
+  user_id             BigInt?               @db.BigInt
+  user                User?                 @relation(fields: [user_id], references: [id])
+  assisgn_user        String?
+  redeemedByUsers     GiftCardRedemption[] // new relation
+  assignments         GiftCardAssignment[] // multiple assignments relation
+
+  @@index([code, amount])
+  @@map("tbl_giftcards")
+}
+
+model GiftCardRedemption {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  giftCard   GiftCard @relation(fields: [giftCardId], references: [id])
+  giftCardId BigInt   @db.BigInt
+  user       User     @relation(fields: [userId], references: [id])
+  userId     BigInt   @db.BigInt
+  redeemedAt DateTime @default(now())
+
+  @@unique([giftCardId, userId]) // ensures one redemption per user per gift card
+  @@map("tbl_giftcards_redeemtions")
+}
+
+model GiftCardAssignment {
+  id             BigInt   @id @default(autoincrement()) @db.BigInt
+  giftCard       GiftCard @relation(fields: [giftCardId], references: [id])
+  giftCardId     BigInt   @db.BigInt
+  assignedTo     String // email, phone, or user_id as string
+  assignmentType String // 'email', 'phone', 'user_id'
+  user           User?    @relation(fields: [userId], references: [id])
+  userId         BigInt?  @db.BigInt
+  assignedAt     DateTime @default(now())
+
+  @@unique([giftCardId, assignedTo, assignmentType]) // prevents duplicate assignments
+  @@map("tbl_giftcard_assignments")
+}
+
+model GiftcardTransaction {
+  id             BigInt    @id @default(autoincrement()) @db.BigInt
+  card           String?
+  order_id       BigInt?
+  order          Order?    @relation(fields: [order_id], references: [id])
+  amount         Decimal   @default(0) @db.Decimal(10, 2)
+  current_amount Decimal   @default(0) @db.Decimal(10, 2)
+  remarks        String?
+  currency       String?
+  user_id        BigInt    @db.BigInt
+  user           User      @relation(fields: [user_id], references: [id])
+  created_at     DateTime  @default(now())
+  GiftCard       GiftCard? @relation(fields: [giftCardId], references: [id])
+  giftCardId     BigInt?   @db.BigInt
+
+  @@index([order_id, current_amount, user_id])
+  @@map("tbl_giftcard_transactions")
+}
+
+model GiftAmount {
+  id            BigInt   @id @default(autoincrement()) @db.BigInt
+  user_id       BigInt   @db.BigInt
+  User          User     @relation(fields: [user_id], references: [id])
+  amount        Float    @default(0)
+  tansaction_id String?
+  created_at    DateTime @default(now())
+
+  @@index([id])
+  @@map("tbl_gift_amount")
+}
+
+model Order {
+  pink_id                 BigInt
+  id                      BigInt                @id @default(autoincrement()) @db.BigInt
+  customer_id             BigInt
+  user                    User                  @relation(fields: [customer_id], references: [id])
+  migration               Boolean               @default(false)
+  order_key               String?
+  razorpay_amount         String?
+  razorpay_amount_checked Boolean               @default(false)
+  isDeleted               Boolean               @default(false)
+  order_items             Order_item[]
+  order_status            Order_status?
+  // order_wallet      OrderWallet?
+  order_notes             Order_notes[]
+  Order_refunds           Order_refunds[]
+  InvoiceTracker          InvoiceTracker?
+  Order_awb_numbers       Order_awb_numbers[]
+  OrderDevice             OrderDevice[]
+  DeliveryInfo            DeliveryInfo[]
+  giftcardTransaction     GiftcardTransaction[]
+
+  @@index([id])
+  @@map("tbl_orders")
+}
+
+model OrderDevice {
+  id              BigInt   @id @default(autoincrement()) @db.BigInt
+  order_id        BigInt
+  order           Order    @relation(fields: [order_id], references: [id])
+  device_type     String
+  os_name         String
+  browser_name    String
+  browser_version String
+  user_agent      String
+  created_at      DateTime @default(now())
+
+  @@index([id])
+  @@map("tbl_order_device")
+}
+
+model Order_item {
+  pink_id              BigInt
+  order_item_id        BigInt                @id @default(autoincrement()) @db.BigInt
+  order_item_name      String                @db.VarChar(255)
+  order_item_type      String                @db.VarChar(255)
+  order_id             BigInt
+  order                Order                 @relation(fields: [order_id], references: [id])
+  order_product_lookup Order_product_lookup?
+
+  @@index([order_item_id, order_id])
+  @@map("tbl_order_items")
+}
+
+model Order_product_lookup {
+  id                                  BigInt            @id @default(autoincrement()) @db.BigInt
+  order_item_id                       BigInt            @unique
+  order_item                          Order_item        @relation(fields: [order_item_id], references: [order_item_id])
+  product_id                          BigInt?
+  product                             Product?          @relation(fields: [product_id], references: [id])
+  variation_id                        BigInt?
+  variation                           ProductVariation? @relation(fields: [variation_id], references: [id])
+  bundle_id                           BigInt?
+  bundle                              ProductBundle?    @relation(fields: [bundle_id], references: [id])
+  date_created                        DateTime          @default(now())
+  p_qty                               Int
+  p_net_revenue                       String
+  p_gross_revenue                     String
+  coupon_amount                       String
+  tax_amount                          String?
+  shipping_amount                     String
+  shipping_tax_amount                 String?
+  promotional_discount_applicable_qty String?
+  promotional_discount_amount         String?
+  batch                               String?
+  item_meta_data                      String?           @db.Text()
+  awb_number                          String?
+
+  @@index([order_item_id, product_id, variation_id])
+  @@map("tbl_order_product_lookups")
+}
+
+model Order_status {
+  id                      BigInt                    @id @default(autoincrement()) @db.BigInt
+  order_id                BigInt                    @unique
+  order                   Order                     @relation(fields: [order_id], references: [id])
+  parent_id               BigInt?
+  date_created            DateTime                  @default(now())
+  date_created_gmt        DateTime                  @default(now())
+  date_modified           DateTime                  @updatedAt
+  date_modified_gmt       DateTime                  @updatedAt
+  num_items_slod          Int
+  total_sales             String
+  tax_total               String?
+  shipping_total          String
+  net_total               String
+  returning_customer      Int                       @default(0)
+  date_paid               DateTime                  @default(now())
+  date_completed          DateTime                  @default(now())
+  payment_method          String
+  payment_method_title    String
+  transaction_id          String?
+  customer_ip_address     String?
+  customer_user_agent     String?
+  created_via             String?
+  customer_note           String?                   @db.Text()
+  cart_hash               String?
+  billing                 String                    @db.Text()
+  shipping                String                    @db.Text()
+  genesys_request         String?                   @db.Text()
+  genesys_responce        String?                   @db.Text()
+  genesys_return_request  String?                   @db.Text()
+  genesys_return_responce String?                   @db.Text()
+  currency                String?
+  currency_symbol         String?
+  coupon_id               BigInt?
+  coupon                  coupon?                   @relation(fields: [coupon_id], references: [id])
+  couponId                BigInt?
+  newCoupon               NewCoupon?                @relation(fields: [couponId], references: [id])
+  coupon_metadata         String?                   @db.Text()
+  needs_payment           Boolean                   @default(false)
+  needs_processing        Boolean                   @default(false)
+  prices_include_tax      Boolean                   @default(false)
+  shipping_tax            String?
+  cart_tax                String?
+  total_tax               String?
+  discount_total          String?
+  discount_cb_to_wallet   Decimal?                  @default(0) @db.Decimal(10, 2)
+  order_status_id         BigInt?                   @db.BigInt
+  order_status            OrderState?               @relation(fields: [order_status_id], references: [id])
+  meta_data               String?                   @db.Text()
+  store_location_id       BigInt?                   @db.BigInt
+  store_location          StoreLocation?            @relation(fields: [store_location_id], references: [id])
+  customer_return         Boolean                   @default(false)
+  customer_return_date    DateTime?
+  cancellation_reason_id  BigInt?
+  cancellationReasons     OrderCancellationReasons? @relation(fields: [cancellation_reason_id], references: [id])
+  isDelivered             Boolean                   @default(false)
+
+  @@index([order_id])
+  @@map("tbl_order_status")
+}
+
+model PaymentMethod {
+  id    BigInt @id @default(autoincrement()) @db.BigInt
+  title String
+
+  @@map("tbl_payment_methods")
+}
+
+model Order_awb_numbers {
+  id                      BigInt  @id @default(autoincrement()) @db.BigInt
+  order_id                BigInt
+  order                   Order   @relation(fields: [order_id], references: [id])
+  dimension_unit          String
+  length                  String
+  height                  String
+  width                   String
+  weight_unit             String
+  weight                  String
+  service_type            String?
+  awb_number              String?
+  num_pieces              String?
+  declared_value          String?
+  customer_code           String?
+  load_type               String?
+  consignment_type        String?
+  commodity_id            String?
+  pieces_referance_number String?
+  pieces_length           String?
+  pieces_height           String?
+  pieces_width            String?
+  pieces_weight           String?
+  pieces_declared_value   String?
+  pieces_desc             String?
+
+  @@index([id])
+  @@map("tbl_order_awb_numbers")
+}
+
+model DeliveryInfo {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  name       String
+  contact    String
+  order_id   BigInt   @unique
+  order      Order    @relation(fields: [order_id], references: [id])
+  created_at DateTime @default(now())
+  update     DateTime @updatedAt
+
+  @@index([id])
+  @@map("tbl_delivery_info")
+}
+
+model InvoiceTracker {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  invoice_no String
+  FY         String
+  order_id   BigInt   @unique
+  order      Order    @relation(fields: [order_id], references: [id])
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([id])
+  @@map("tbl_invoice_tracker")
+}
+
+model OrderWallet {
+  id                BigInt  @id @default(autoincrement()) @db.BigInt
+  amount            Float   @default(0)
+  order_id          BigInt?
+  grooming_order_id String?
+
+  // order             Order               @relation(fields: [order_id], references: [id])
+  walletTransaction walletTransaction[]
+
+  @@index([order_id])
+  @@map("tbl_order_wallets")
+}
+
+model Order_notes {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  order_id   BigInt
+  order      Order    @relation(fields: [order_id], references: [id])
+  note       String   @db.Text()
+  user_id    BigInt?
+  user       User?    @relation(fields: [user_id], references: [id])
+  created_at DateTime @default(now())
+
+  @@index([order_id, id])
+  @@map("tbl_order_notes")
+}
+
+model OrderCancellationReasons {
+  id           BigInt         @id @default(autoincrement()) @db.BigInt
+  reasons      String         @db.Text()
+  rank         Int
+  status_id    BigInt         @default(1)
+  status       Status         @relation(fields: [status_id], references: [id])
+  created_at   DateTime       @default(now())
+  Order_status Order_status[]
+
+  @@index([id])
+  @@map("tbl_order_cancellation_reasons")
+}
+
+model Order_refunds {
+  pink_id          BigInt?
+  id               BigInt   @id @default(autoincrement()) @db.BigInt
+  order_id         BigInt
+  order            Order    @relation(fields: [order_id], references: [id])
+  amount           String?
+  reason           String?  @db.Text()
+  refunded_user_id BigInt?
+  user             User?    @relation(fields: [refunded_user_id], references: [id])
+  refunded_payment Boolean
+  created_at       DateTime @default(now())
+
+  @@index([order_id, id])
+  @@map("tbl_order_refunds")
+}
+
+model OrderState {
+  id           BigInt         @id @default(autoincrement()) @db.BigInt
+  code         Int
+  title        String
+  Order_status Order_status[]
+
+  @@map("tbl_order_states")
+}
+
+model AwbServiceTypes {
+  id    BigInt @id @default(autoincrement()) @db.BigInt
+  title String @unique
+
+  @@map("tbl_awb_service_types")
+}
+
+model Pages {
+  id               BigInt           @id @default(autoincrement()) @db.BigInt
+  title            String
+  slug             String           @unique
+  description      String?          @db.Text()
+  image            String?
+  status_id        BigInt           @default(1)
+  status           ActivityStatus   @relation(fields: [status_id], references: [id])
+  // home_banners        HomeBanner[]
+  // best_seller_banners BestSellerBanner[]
+  diff_leases      DiffLease[]
+  page_metas       PageMeta[]
+  features_section FeatureSection[]
+
+  @@map("tbl_pages")
+}
+
+model PageMeta {
+  id        BigInt @id @default(autoincrement()) @db.BigInt
+  page_id   BigInt
+  page      Pages  @relation(fields: [page_id], references: [id])
+  key       String
+  value     String @db.Text()
+  status_id BigInt @default(1)
+  status    Status @relation(fields: [status_id], references: [id])
+
+  @@map("tbl_page_metas")
+}
+
+model HomeBanner {
+  id                  BigInt   @id @default(autoincrement()) @db.BigInt
+  // page_id             BigInt
+  // page                Pages   @relation(fields: [page_id], references: [id])
+  title               String?
+  large_image_device  String?
+  medium_image_device String?
+  small_image_device  String?
+  status_id           BigInt
+  status              Status   @relation(fields: [status_id], references: [id])
+  searchTerm          String?
+  link                String?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  // @@index([page_id])
+  @@map("tbl_home_banners")
+}
+
+model BestSellerBanner {
+  id                  BigInt   @id @default(autoincrement()) @db.BigInt
+  // page_id             BigInt
+  // page                Pages   @relation(fields: [page_id], references: [id])
+  title               String?
+  description         String?
+  link                String?
+  section             String?
+  large_image_device  String?
+  medium_image_device String?
+  small_image_device  String?
+  status_id           BigInt
+  status              Status   @relation(fields: [status_id], references: [id])
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  @@map("tbl_best_seller_banners")
+}
+
+model PopularAttributes {
+  id                   BigInt               @id @default(autoincrement()) @db.BigInt
+  attribute_id         BigInt
+  productAttribute     ProductAttribute     @relation(fields: [attribute_id], references: [id])
+  term_id              BigInt               @unique
+  productAttributeTerm ProductAttributeTerm @relation(fields: [term_id], references: [id])
+  rank                 Int
+  created_at           DateTime             @default(now())
+
+  @@index([id, term_id])
+  @@map("tbl_popular_brands")
+}
+
+model DiffLease {
+  id          BigInt            @id @default(autoincrement()) @db.BigInt
+  page_id     BigInt
+  page        Pages             @relation(fields: [page_id], references: [id])
+  title       String
+  sub_title   String
+  description String?           @db.Text()
+  status_id   BigInt            @default(1)
+  status      Status            @relation(fields: [status_id], references: [id])
+  categories  ProductCategory[]
+
+  @@map("tbl_diff_leases")
+}
+
+model NewArrivalRank {
+  id      BigInt             @id @default(autoincrement()) @db.BigInt
+  ranking Int                @unique
+  product NewArrivalProduct?
+
+  @@index([id])
+  @@map("tbl_new_arrival_ranks")
+}
+
+model NewArrivalProduct {
+  id                  BigInt         @id @default(autoincrement()) @db.BigInt
+  new_arrival_rank_id BigInt         @unique
+  new_arrival_rank    NewArrivalRank @relation(fields: [new_arrival_rank_id], references: [id], onDelete: Cascade)
+  product_id          BigInt         @unique
+  product_details     Product        @relation(fields: [product_id], references: [id])
+
+  @@index([id, product_id])
+  @@map("tbl_new_arrival_products")
+}
+
+model NewArrivalProducts {
+  id              BigInt   @id @default(autoincrement()) @db.BigInt
+  product_id      BigInt   @unique
+  product_details Product  @relation(fields: [product_id], references: [id])
+  rank            Int
+  created_at      DateTime @default(now())
+
+  @@index([id, product_id])
+  @@map("tbl_new_arrivals")
+}
+
+model BestSellingRank {
+  id      BigInt              @id @default(autoincrement()) @db.BigInt
+  ranking Int                 @unique
+  product BestSellingProduct?
+
+  @@index([id])
+  @@map("tbl_best_selling_ranks")
+}
+
+model BestSellingProduct {
+  id                   BigInt          @id @default(autoincrement()) @db.BigInt
+  best_selling_rank_id BigInt          @unique
+  best_selling_rank    BestSellingRank @relation(fields: [best_selling_rank_id], references: [id], onDelete: Cascade)
+  product_id           BigInt          @unique
+  product_details      Product         @relation(fields: [product_id], references: [id])
+
+  @@index([id, product_id])
+  @@map("tbl_best_selling_products")
+}
+
+model BestSellingProducts {
+  id              BigInt   @id @default(autoincrement()) @db.BigInt
+  product_id      BigInt   @unique
+  product_details Product  @relation(fields: [product_id], references: [id])
+  rank            Int
+  created_at      DateTime @default(now())
+
+  @@index([id, product_id])
+  @@map("tbl_best_sellings")
+}
+
+model FeaturedProducts {
+  id              BigInt   @id @default(autoincrement()) @db.BigInt
+  product_id      BigInt   @unique
+  product_details Product  @relation(fields: [product_id], references: [id])
+  rank            Int
+  created_at      DateTime @default(now())
+
+  @@index([id, product_id])
+  @@map("tbl_featured_products")
+}
+
+// model PopularBrand {
+//   id          BigInt                 @id @default(autoincrement()) @db.BigInt
+//   page_id     BigInt
+//   page        Pages                  @relation(fields: [page_id], references: [id])
+//   title       String
+//   sub_title   String
+//   description String?                @db.Text()
+//   status_id   BigInt                 @default(1)
+//   status      Status                 @relation(fields: [status_id], references: [id])
+//   terms       ProductAttributeTerm[]
+
+//   @@map("tbl_popular_brands")
+// }
+
+model FeatureSection {
+  id          BigInt  @id @default(autoincrement()) @db.BigInt
+  page_id     BigInt
+  page        Pages   @relation(fields: [page_id], references: [id])
+  title       String
+  sub_title   String
+  description String? @db.Text()
+  status_id   BigInt  @default(1)
+  status      Status  @relation(fields: [status_id], references: [id])
+  // products    FeatureSectionProduct[]
+
+  @@map("tbl_feature_sections")
+}
+
+model FeatureSectionProduct {
+  id              BigInt   @id @default(autoincrement()) @db.BigInt
+  // feature_seaction_id BigInt
+  // feature_seaction    FeatureSection @relation(fields: [feature_seaction_id], references: [id])
+  product_id      BigInt?
+  feature_product Product? @relation(fields: [product_id], references: [id])
+  feature_rank    Int?
+  created_at      DateTime @default(now())
+
+  @@map("tbl_feature_section_products")
+}
+
+model MenuType {
+  id    BigInt  @id @default(autoincrement()) @db.BigInt
+  name  String
+  code  Int     @unique
+  menus Menus[]
+
+  @@index([id])
+  @@map("tbl_menu_types")
+}
+
+model Menus {
+  id             BigInt   @id @default(autoincrement()) @db.BigInt
+  menu_type_id   BigInt
+  menu_type      MenuType @relation(fields: [menu_type_id], references: [id])
+  menu_item_id   BigInt
+  menu_item_type String
+  display_rank   Int?
+
+  @@index([id, menu_type_id, menu_item_id])
+  @@map("tbl_menus")
+}
+
+model CustomMenu {
+  id    BigInt  @id @default(autoincrement()) @db.BigInt
+  link  String
+  name  String
+  image String?
+
+  @@index([id])
+  @@map("tbl_custom_menus")
+}
+
+model Cart {
+  id           BigInt            @id @default(autoincrement()) @db.BigInt
+  quantity     Int
+  created_at   DateTime          @default(now())
+  product_id   BigInt
+  product      Product           @relation(fields: [product_id], references: [id])
+  bundle_id    BigInt?           @db.BigInt
+  bundle       ProductBundle?    @relation(fields: [bundle_id], references: [id])
+  variation_id BigInt?
+  variation    ProductVariation? @relation(fields: [variation_id], references: [id])
+  customer_id  BigInt
+  user         User              @relation(fields: [customer_id], references: [id])
+
+  @@index([id, customer_id])
+  @@map("tbe_carts")
+}
+
+model AbandonedCart {
+  id                 BigInt   @id @default(autoincrement()) @db.BigInt
+  customer_id        BigInt
+  user               User     @relation(fields: [customer_id], references: [id])
+  quantity           Int
+  notification_count Int
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+  // product_id   BigInt
+  // product      Product           @relation(fields: [product_id], references: [id])
+  // variation_id BigInt?
+  // variation    ProductVariation? @relation(fields: [variation_id], references: [id])
+
+  @@index([id, customer_id])
+  @@map("tbl_abandoned_cart")
+}
+
+model Testimonial {
+  id          BigInt             @id @default(autoincrement()) @db.BigInt
+  title       String
+  description String             @db.Text()
+  rating      String
+  customer_id BigInt
+  customer    User               @relation(fields: [customer_id], references: [id])
+  images      TestimonialImage[]
+
+  @@index([id, customer_id])
+  @@map("tbl_testimonials")
+}
+
+model TestimonialImage {
+  id            BigInt      @id @default(autoincrement()) @db.BigInt
+  testimonialId BigInt
+  image_url     String
+  testimonial   Testimonial @relation(fields: [testimonialId], references: [id])
+
+  created_at DateTime @default(now())
+
+  @@map("tbl_testimonial_images")
+}
+
+model PopularSearchOld {
+  id         BigInt @id @default(autoincrement()) @db.BigInt
+  search_key String
+  user_agent String
+  ip_address String
+
+  @@index([id])
+  @@map("tbl_popular_searches")
+}
+
+model StoreLocation {
+  id                   BigInt                 @id @default(autoincrement()) @db.BigInt
+  title                String
+  slug                 String                 @unique
+  address_1            String
+  address_2            String?
+  city                 String
+  state                String?
+  zip_code             String?
+  country              String
+  site_code            Int?                   @unique
+  GSTIN                String?
+  latitude             Float
+  longitude            Float
+  phone_no             String?
+  email                String?
+  Order_status         Order_status[]
+  BikerDeliveryPincode BikerDeliveryPincode[]
+
+  @@index([id])
+  @@map("tbl_store_locations")
+}
+
+model GSTstateCode {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  gst_code   String
+  state_code String?
+  state_name String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([id])
+  @@map("tbl_gst_state_code")
+}
+
+model MetaData {
+  id         BigInt  @id @default(autoincrement()) @db.BigInt
+  table_id   BigInt
+  table_name String
+  key        String
+  value      String?
+
+  @@index([id, table_id])
+  @@map("tbl_meta_datas")
+}
+
+model NewCoupon {
+  id                 BigInt         @id @default(autoincrement()) @db.BigInt
+  code               String         @unique
+  descriptions       String?        @db.Text
+  type               CouponSchema
+  amount             Int
+  min_order_value    Decimal?       @default(0) @db.Decimal(10, 2)
+  cashback_to_wallet Boolean        @default(false)
+  for_first_order    Boolean        @default(false)
+  status_id          BigInt         @default(1)
+  status             ActivityStatus @relation(fields: [status_id], references: [id])
+  created_at         DateTime       @default(now())
+  expire_at          DateTime
+  couponRule         CouponRule[]
+  order_status       Order_status[]
+
+  @@index([id, code, descriptions, type, amount, min_order_value])
+  @@map("tbl_new_coupon")
+}
+
+model CouponRule {
+  id          BigInt       @id @default(autoincrement()) @db.BigInt
+  coupon_id   BigInt
+  coupon      NewCoupon    @relation(fields: [coupon_id], references: [id])
+  target_ids  Json?
+  target_type CouponTarget
+
+  @@unique([coupon_id, target_type])
+  @@map("tbl_coupon_rule")
+}
+
+enum CouponTarget {
+  PRODUCT
+  CATEGORY
+  BRAND
+}
+
+model coupon {
+  pink_id         BigInt?           @unique
+  id              BigInt            @id @default(autoincrement()) @db.BigInt
+  code            String            @unique
+  descriptions    String?           @db.Text
+  couponMetaData  couponMetaData?
+  userUsageCoupon userUsageCoupon[]
+  order_status    Order_status[]
+
+  @@index([id, code])
+  @@map("tbl_coupons")
+}
+
+model couponMetaData {
+  id               BigInt             @id @default(autoincrement()) @db.BigInt
+  coupon_id        BigInt             @unique
+  coupon           coupon             @relation(fields: [coupon_id], references: [id], onDelete: Cascade)
+  general_id       BigInt             @unique
+  general          general            @relation(fields: [general_id], references: [id], onDelete: Cascade)
+  usage_res_id     BigInt?            @unique
+  usageRestictions usageRestrictions? @relation(fields: [usage_res_id], references: [id], onDelete: Cascade)
+  usage_limit_id   BigInt?            @unique
+  usageLimit       usageLimit?        @relation(fields: [usage_limit_id], references: [id])
+
+  @@index([id])
+  @@map("tbl_coupon_data")
+}
+
+model general {
+  id                 BigInt          @id @default(autoincrement()) @db.BigInt
+  type               CouponSchema
+  amount             String
+  ex_date            DateTime?
+  ex_date_gmt        DateTime?
+  couponMetaData     couponMetaData?
+  cashback_to_wallet Boolean         @default(false)
+
+  @@index([id])
+  @@map("tbl_coupon_general")
+}
+
+model usageLimit {
+  id             BigInt          @id @default(autoincrement()) @db.BigInt
+  per_coupon     Int
+  per_user       Int
+  couponMetaData couponMetaData?
+
+  @@index([id])
+  @@map("tbl_coupon_usage_limits")
+}
+
+model usageRestrictions {
+  id                         BigInt                        @id @default(autoincrement()) @db.BigInt
+  min_spend                  Int                           @default(0)
+  max_spend                  Int                           @default(0)
+  individual                 Boolean                       @default(false)
+  sale_items                 Boolean                       @default(false)
+  restictionWithProducts     restrictionWithProducts[]
+  restictionWithOutProducts  restrictionWithOutProducts[]
+  restictionWithCategoies    restrictionWithCategoies[]
+  restictionWithOutCategoies restrictionWithOutCategoies[]
+  restictionWithEmails       restrictionWithEmails[]
+  couponMetaData             couponMetaData?
+
+  @@index([id])
+  @@map("tbl_coupon_usage_restictions")
+}
+
+model restrictionWithProducts {
+  id                BigInt            @id @default(autoincrement()) @db.BigInt
+  res_id            BigInt
+  usageRestrictions usageRestrictions @relation(fields: [res_id], references: [id], onDelete: Cascade)
+  product_id        BigInt
+  product           Product           @relation(fields: [product_id], references: [id])
+
+  @@index([id])
+  @@map("tbl_coupon_usage_restictions_with_products")
+}
+
+model restrictionWithOutProducts {
+  id                BigInt            @id @default(autoincrement()) @db.BigInt
+  res_id            BigInt
+  usageRestrictions usageRestrictions @relation(fields: [res_id], references: [id], onDelete: Cascade)
+  product_id        BigInt
+  product           Product           @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([id])
+  @@map("tbl_coupon_usage_restictions_without_products")
+}
+
+model restrictionWithCategoies {
+  id                BigInt            @id @default(autoincrement()) @db.BigInt
+  res_id            BigInt
+  usageRestrictions usageRestrictions @relation(fields: [res_id], references: [id], onDelete: Cascade)
+  category_id       BigInt
+  category          ProductCategory   @relation(fields: [category_id], references: [id], onDelete: Cascade)
+
+  @@index([id])
+  @@map("tbl_coupon_usage_restictions_with_categories")
+}
+
+model restrictionWithOutCategoies {
+  id                BigInt            @id @default(autoincrement()) @db.BigInt
+  res_id            BigInt
+  usageRestrictions usageRestrictions @relation(fields: [res_id], references: [id], onDelete: Cascade)
+  category_id       BigInt
+  category          ProductCategory   @relation(fields: [category_id], references: [id], onDelete: Cascade)
+
+  @@index([id])
+  @@map("tbl_coupon_usage_restictions_without_categories")
+}
+
+model restrictionWithEmails {
+  id                BigInt            @id @default(autoincrement()) @db.BigInt
+  res_id            BigInt
+  usageRestrictions usageRestrictions @relation(fields: [res_id], references: [id], onDelete: Cascade)
+  email             String
+
+  @@index([id])
+  @@map("tbl_coupon_usage_restictions_with_emails")
+}
+
+model userUsageCoupon {
+  id        BigInt @id @default(autoincrement()) @db.BigInt
+  user_id   BigInt
+  user      User   @relation(fields: [user_id], references: [id])
+  coupon_id BigInt
+  coupon    coupon @relation(fields: [coupon_id], references: [id])
+
+  @@index([id])
+  @@map("tbl_coupon_user_usages")
+}
+
+model OTP {
+  id             BigInt    @id @default(autoincrement()) @db.BigInt
+  email          String?
+  phone          String?
+  OTP            String
+  limit          Int?
+  restrictedTime DateTime?
+  updated_at     DateTime? @default(now()) @updatedAt
+  cr_date        DateTime  @default(now())
+  ex_date        DateTime  @default(now())
+
+  @@index([id, email, phone, OTP])
+  @@map("tbl_otp")
+}
+
+model ContactUS {
+  id      BigInt @id @default(autoincrement()) @db.BigInt
+  name    String
+  email   String
+  subject String
+  message String
+
+  @@index([id])
+  @@map("tbl_contact_us")
+}
+
+model CartItemHolding {
+  id                      BigInt   @id @default(autoincrement()) @db.BigInt
+  items                   String   @db.Text()
+  unavailable_product_ids String   @db.Text()
+  user_id                 BigInt?  @unique
+  user                    User?    @relation(fields: [user_id], references: [id])
+  created_at              DateTime @default(now())
+  expired_at              DateTime @default(now())
+
+  @@index([id])
+  @@map("tbl_cart_item_holding")
+}
+
+model NewsletterEmail {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  email      String   @unique
+  created_at DateTime @default(now())
+
+  @@index([id, email])
+  @@map("tbl_newsletter_emails")
+}
+
+model TheamOptions {
+  id                 BigInt  @id @default(autoincrement()) @db.BigInt
+  office_address     String?
+  warehouse_address  String?
+  office_phone       String?
+  office_emial       String?
+  site_logo          String?
+  site_name          String?
+  support_days       String?
+  support_time_start String?
+  support_time_end   String?
+  support_phone      String?
+  support_whatsapp   String?
+  support_email      String?
+  links              String? @db.Text()
+  office_branch      String?
+  office_gstin       String?
+  office_pan         String?
+  footer_description String?
+
+  @@index([id])
+  @@map("tbl_theam_options")
+}
+
+model Offer {
+  pink_id       BigInt?
+  id            BigInt   @id @default(autoincrement()) @db.BigInt
+  product_id    BigInt?  @unique
+  product_offer Product? @relation(fields: [product_id], references: [id])
+  offer_rank    Int?
+  created_at    DateTime @default(now())
+
+  @@index([id])
+  @@map("tbl_offers")
+}
+
+model Discount {
+  id                   BigInt                 @id @default(autoincrement()) @db.BigInt
+  title                String
+  enable               Boolean                @default(false)
+  ignore_all_rules     Boolean                @default(false)
+  created_at           DateTime               @default(now())
+  updated_at           DateTime?              @default(now()) @updatedAt
+  discountType         DiscountType           @relation(fields: [discountTypeId], references: [id])
+  discountTypeId       BigInt                 @db.BigInt
+  DiscountFilter       DiscountFilter[]
+  DiscountRange        DiscountRange[]
+  DiscountItemQuantity DiscountItemQuantity[]
+  DiscountRuleLimit    DiscountRuleLimit?
+  Product              Product[]
+  ProductVariation     ProductVariation[]
+
+  @@index([id])
+  @@map("tbl_woo_discounts")
+}
+
+model DiscountType {
+  id       BigInt     @id @default(autoincrement()) @db.BigInt
+  discount Discount[]
+  lable    String
+
+  @@index([id])
+  @@map("tbl_woo_discount_types")
+}
+
+model DiscountFilter {
+  id                     BigInt                  @id @default(autoincrement()) @db.BigInt
+  discountFiltertype     DiscountFiltertype      @relation(references: [id], fields: [discountFiltertypeId])
+  discountFiltertypeId   BigInt                  @db.BigInt
+  condition              DiscountCondition
+  discount               Discount                @relation(fields: [discountId], references: [id])
+  discountId             BigInt                  @db.BigInt
+  DiscountFilterMetaData DiscountFilterMetaData?
+
+  @@index([id, discountId])
+  @@map("tbl_woo_discount_filters")
+}
+
+model DiscountFiltertype {
+  id             BigInt           @id @default(autoincrement()) @db.BigInt
+  lable          String
+  discountFilter DiscountFilter[]
+
+  @@index([id])
+  @@map("tbl_woo_discount_filter_types")
+}
+
+model DiscountFilterMetaData {
+  id               BigInt         @id @default(autoincrement()) @db.BigInt
+  metadata         String         @db.Text()
+  discountFilter   DiscountFilter @relation(fields: [discountFilterID], references: [id])
+  discountFilterID BigInt         @unique @db.BigInt
+  buy_q            Int?
+  get_q            Int?
+  getQmetadata     String?        @db.Text()
+
+  @@index([id])
+  @@map("tbl_woo_discount_filter_metadata")
+}
+
+model DiscountRange {
+  id         BigInt       @id @default(autoincrement()) @db.BigInt
+  min_q      Int          @default(1)
+  max_q      Int
+  type       CouponSchema
+  value      Int
+  label      String?
+  discount   Discount     @relation(fields: [discountId], references: [id])
+  discountId BigInt       @db.BigInt
+
+  @@index([id])
+  @@map("tbl_woo_discount_ranges")
+}
+
+model DiscountItemQuantity {
+  id          BigInt   @id @default(autoincrement()) @db.BigInt
+  buy_q       Int
+  get_q       Int
+  discount_id BigInt   @db.BigInt
+  discount    Discount @relation(fields: [discount_id], references: [id])
+
+  @@index([id])
+  @@map("tbl_woo_discount_item_quantities")
+}
+
+model DiscountRuleLimit {
+  id         BigInt    @id @default(autoincrement()) @db.BigInt
+  max_usage  Int
+  valid_from DateTime
+  valid_to   DateTime?
+  discount   Discount  @relation(fields: [discountId], references: [id])
+  discountId BigInt    @unique @db.BigInt
+
+  @@index([id])
+  @@map("tbl_woo_discount_ruleLimits")
+}
+
+model blog {
+  id          BigInt @id @default(autoincrement()) @db.BigInt
+  title       String @db.VarChar(150)
+  slug        String @unique @db.VarChar(150)
+  description String
+  user_id     BigInt
+  user        User   @relation(fields: [user_id], references: [id])
+  status_id   BigInt @default(1)
+  status      Status @relation(fields: [status_id], references: [id])
+
+  blogImage  blogImage[]
+  categories blogCategory[]
+  tags       blogTags[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("tbl_blogs")
+}
+
+model blogImage {
+  id                BigInt   @id @default(autoincrement()) @db.BigInt
+  date_created      DateTime @default(now())
+  date_created_gmt  DateTime @default(now())
+  date_modified     DateTime @updatedAt
+  date_modified_gmt DateTime @updatedAt
+  src               String
+  name              String
+  alt               String?
+  blog              blog     @relation(fields: [blog_id], references: [id])
+  blog_id           BigInt
+
+  @@map("tbl_blog_images")
+}
+
+model blogCategory {
+  id              BigInt         @id @default(autoincrement()) @db.BigInt
+  name            String
+  slug            String         @unique
+  parent          BigInt?
+  parent_relation blogCategory?  @relation("parent", fields: [parent], references: [id])
+  sub_categories  blogCategory[] @relation("parent")
+  description     String?
+  status_id       BigInt         @default(1)
+  status          Status         @relation(fields: [status_id], references: [id])
+  blogs           blog[]
+
+  @@map("tbl_blog_categories")
+}
+
+model blogTags {
+  id          BigInt  @id @default(autoincrement()) @db.BigInt
+  name        String
+  slug        String  @unique
+  description String?
+  status_id   BigInt  @default(1)
+  status      Status  @relation(fields: [status_id], references: [id])
+
+  blogs blog[]
+
+  @@map("tbl_blog_tags")
+}
+
+model storeAddress {
+  id               BigInt  @id @default(autoincrement()) @db.BigInt
+  address_line_one String?
+  address_line_two String?
+  city             String?
+  country          String?
+  state            String?
+  post_code        String?
+
+  @@map("tbl_store_addresses")
+}
+
+model homePageCatCategory {
+  id          BigInt          @id @default(autoincrement()) @db.BigInt
+  rank        Int
+  category_id BigInt          @unique
+  category    ProductCategory @relation(fields: [category_id], references: [id])
+  created_at  DateTime        @default(now())
+
+  @@map("tbl_home_page_cat_category")
+}
+
+model notifyMe {
+  id                 BigInt            @id @default(autoincrement()) @db.BigInt
+  email_id           String?
+  phone_no           String?
+  user_id            BigInt?
+  user               User?             @relation(fields: [user_id], references: [id])
+  product_id         BigInt
+  product            Product           @relation(fields: [product_id], references: [id])
+  variation_id       BigInt?
+  variation          ProductVariation? @relation(fields: [variation_id], references: [id])
+  notification_count Int?
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+
+  @@map("tbl_nofity_mes")
+}
+
+model adminSetting {
+  id         BigInt @id @default(autoincrement()) @db.BigInt
+  setting_id String
+  metadata   String @db.Text()
+
+  @@unique([setting_id])
+  @@index([setting_id])
+  @@map("tbl_admin_settings")
+}
+
+model FAQ {
+  id        BigInt    @id @default(autoincrement()) @db.BigInt
+  question  String
+  anwser    String    @db.Text()
+  rank      BigInt    @default(autoincrement()) @db.BigInt
+  module_id BigInt    @default(1)
+  module    FAQModule @relation(fields: [module_id], references: [id])
+  status_id BigInt    @default(1)
+  status    Status    @relation(fields: [status_id], references: [id])
+
+  @@index([id])
+  @@map("tbl_faqs")
+}
+
+model FAQModule {
+  id        BigInt @id @default(autoincrement()) @db.BigInt
+  name      String @db.Text()
+  rank      BigInt @default(autoincrement()) @db.BigInt
+  status_id BigInt @default(1)
+  status    Status @relation(fields: [status_id], references: [id])
+
+  FAQ FAQ[]
+
+  @@index([id])
+  @@map("tbl_faq_module")
+}
+
+model GST {
+  id             BigInt    @id @default(autoincrement()) @db.BigInt
+  hsn_no         BigInt    @unique
+  gst_percentage Int
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  Product        Product[]
+
+  @@index([hsn_no])
+  @@map("tbl_gsts")
+}
+
+model PushNotification {
+  id                BigInt               @id @default(autoincrement()) @db.BigInt
+  title             String
+  body              String
+  url               String?
+  image             String?
+  notification_type PushNotificationType
+  created_at        DateTime             @default(now())
+  updated_at        DateTime             @updatedAt
+
+  @@index([id])
+  @@map("tbl_push_notifications")
+}
+
+model UrlShortener {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  shortCode  String   @unique
+  longUrl    String
+  clickCount BigInt   @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([id, shortCode])
+  @@map("tbl_url_shortner")
+}
+
+model AppVersion {
+  id         BigInt   @id @default(autoincrement()) @db.BigInt
+  android    String
+  ios        String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([id])
+  @@map("tbl_app_version")
+}
+
+model LocationAndCity {
+  id           BigInt   @id @default(autoincrement()) @db.BigInt
+  name         String
+  not_location Boolean  @default(false)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@index([id])
+  @@map("tbl_location_and_city")
+}
+
+enum CategoryDisplay {
+  default
+  products
+  subcategories
+  both
+}
+
+enum CouponSchema {
+  parsentage
+  fixed
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum ReviewStatus {
+  PENDING
+  ACTIVATED
+  DEACTIVATED
+}
+
+enum DiscountCondition {
+  INLIST
+  NOTINLIST
+}
+
+enum BackorderEnum {
+  YES
+  NO
+}
+
+enum WishListType {
+  WISHLIST
+  SAVEFORLATER
+  RESENTLYVIEWPRODUCT
+}
+
+enum PushNotificationType {
+  ALL_USER
+  RESENT_VIEW
+}

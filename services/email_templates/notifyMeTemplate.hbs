@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Back in Stock - Mignonee Pinkpaws</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff4d8d 0%, #ff8a98 50%, #ffc3a0 100%);
+            padding: 50px 30px 60px;
+            text-align: center;
+            border-radius: 0 0 30% 30% / 0 0 30px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23fff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.6;
+        }
+
+        .logo-wrapper {
+            background: white;
+            width: 160px;
+            height: auto;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-wrapper img {
+            max-height: 90px;
+            object-fit: contain;
+        }
+
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 30px;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: white;
+            margin: 15px auto 0;
+            border-radius: 3px;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .greeting {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .product-image {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.03);
+        }
+
+        .product-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 15px 0 10px;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2f855a;
+            margin: 10px 0 20px;
+        }
+
+        .product-price .original {
+            text-decoration: line-through;
+            color: #a0aec0;
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 16px 40px;
+            border-radius: 50px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(72, 187, 120, 0.4);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(72, 187, 120, 0.6);
+        }
+
+        .features {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .feature-item {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .feature-text {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .footer {
+            background: #2d3748;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .footer-links {
+            margin: 20px 0;
+        }
+
+        .footer-link {
+            color: #48bb78;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+        }
+
+        .social-icons {
+            margin: 20px 0;
+        }
+
+        .social-icon {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin: 0 5px;
+            line-height: 40px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: #48bb78;
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 20px;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .feature-item {
+                min-width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <table width="100%" cellpadding="0" cellspacing="0"
+        style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table class="container" width="600" cellpadding="0" cellspacing="0"
+                    style="background: #ffffff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+
+                    <!-- Header -->
+                    <tr>
+                        <td class="header"
+                            style="background: linear-gradient(135deg, #ff4d8d 0%, #ff8a98 50%, #ffc3a0 100%); padding: 50px 30px 60px; text-align: center; border-radius: 0 0 30% 30% / 0 0 30px 30px; position: relative; overflow: hidden;">
+                            {{!-- <div class="logo-wrapper"
+                                style="background: white; width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 15px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; z-index: 1; border: 3px solid rgba(255,255,255,0.2);">
+                                <img src="{{LogoUrl}}" alt="Pinkpaws Logo" width="80" style="border-radius: 50%;">
+                            </div> --}}
+                            <div class="logo-wrapper">
+                                <img src="{{LogoUrl}}" alt="Pinkpaws Logo"
+                                    style="max-width:100%; height:auto; display:block;">
+                            </div>
+
+                            <h1
+                                style="color: white; margin: 0; font-size: 28px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+                                🐾 Back in Stock! 🐾
+                            </h1>
+                            <!--<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,%3Csvg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23fff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E'); opacity: 0.6;"></div>-->
+                        </td>
+                    </tr>
+
+                    <!-- Content -->
+                    <tr>
+                        <td class="content" style="padding: 40px 30px;">
+
+                            <!-- Greeting -->
+                            <p class="greeting" style="font-size: 18px; color: #333; margin-bottom: 20px;">
+                                Hi <strong style="color: #ff6b9e;">{{CustomerName}}</strong>,
+                            </p>
+
+                            <!-- Message -->
+                            <p class="message"
+                                style="font-size: 16px; color: #555; line-height: 1.8; margin-bottom: 30px;">
+                                Great news! The product you've been waiting for is now back in stock. We've reserved a
+                                limited quantity for our waitlist customers, so don't wait too long!⏳
+                            </p>
+
+                            <!-- Product Card -->
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <div class="product-card"
+                                            style="background: #ffffff; border-radius: 15px; padding: 25px; margin: 30px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; border: 1px solid #e2e8f0;">
+                                            <a href="{{ProductUrl}}"
+                                                style="text-decoration: none; display: inline-block;">
+                                                <img src="{{ProductImage}}" alt="{{ProductName}}" class="product-image"
+                                                    width="300" height="300"
+                                                    style="width: 300px; height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: block; margin-left: auto; margin-right: auto;">
+                                            </a>
+                                            <h2 class="product-title"
+                                                style="font-size: 22px; font-weight: 700; color: #2d3748; margin: 15px 0 10px;">
+                                                {{ProductName}}
+                                            </h2>
+                                            <div class="product-price"
+                                                style="font-size: 24px; font-weight: 700; color: #2f855a; margin: 10px 0 20px;">
+                                                {{#if OriginalPrice}}
+                                                <span class="original"
+                                                    style="text-decoration: line-through; color: #a0aec0; font-size: 18px; margin-right: 10px;">
+                                                    ₹{{OriginalPrice}}
+                                                </span>
+                                                {{/if}}
+                                                ₹{{Price}}
+                                            </div>
+                                            <a href="{{ProductUrl}}" class="cta-button"
+                                                style="display: inline-block; background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; text-decoration: none; font-size: 18px; font-weight: 600; padding: 16px 40px; border-radius: 50px; margin: 20px 0; box-shadow: 0 10px 30px rgba(72, 187, 120, 0.4);">
+                                                🛍️ Shop Now
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Features -->
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <div class="features" style="margin: 30px 0;">
+                                            <table width="100%" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td width="33%" align="center" class="feature-item"
+                                                        style="padding: 15px;">
+                                                        <div class="feature-icon"
+                                                            style="font-size: 40px; margin-bottom: 10px;">🚚</div>
+                                                        <p class="feature-text"
+                                                            style="font-size: 13px; color: #666; font-weight: 500; margin: 0;">
+                                                            Free Shipping on order above ₹500</p>
+                                                    </td>
+                                                    <td width="33%" align="center" class="feature-item"
+                                                        style="padding: 15px;">
+                                                        <div class="feature-icon"
+                                                            style="font-size: 40px; margin-bottom: 10px;">🛍️</div>
+                                                        <p class="feature-text"
+                                                            style="font-size: 13px; color: #666; font-weight: 500; margin: 0;">
+                                                            Shop Premium Products</p>
+                                                    </td>
+                                                    <td width="33%" align="center" class="feature-item"
+                                                        style="padding: 15px;">
+                                                        <div class="feature-icon"
+                                                            style="font-size: 40px; margin-bottom: 10px;">🔒</div>
+                                                        <p class="feature-text"
+                                                            style="font-size: 13px; color: #666; font-weight: 500; margin: 0;">
+                                                            Secure Payment</p>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Final Message -->
+                            <p
+                                style="font-size: 15px; color: #4a5568; line-height: 1.7; margin: 30px 0 20px; text-align: center;">
+                                Thank you for your patience. We're excited for you to get your hands on this product!
+                            </p>
+
+                            <p
+                                style="font-size: 15px; color: #4a5568; line-height: 1.7; margin: 0 0 30px; text-align: center;">
+                                Warm regards,<br>
+                                <strong>The Mignonee Pinkpaws Team</strong> 🐾
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td class="footer"
+                            style="background: #2d3748; color: white; padding: 30px; text-align: center; border-radius: 0 0 20px 20px;">
+
+                            <!-- Support -->
+                            <p style="font-size: 14px; margin: 10px 0;">
+                                Need help? We're here for you!
+                            </p>
+                            <p style="font-size: 14px; margin: 10px 0;">
+                                Contact us at <a href="mailto:{{SupportEmail}}"
+                                    style="color: #48bb78; text-decoration: none; font-weight: 600;">{{SupportEmail}}</a>
+                            </p>
+
+                            <!-- Footer Links -->
+                            <div class="footer-links" style="margin: 20px 0;">
+                                <a href="https://www.pinkpaws.co.in/" class="footer-link"
+                                    style="color: #48bb78; text-decoration: none; margin: 0 10px; font-weight: 500;">Shop
+                                    Now</a>
+                                <span style="color: #a0aec0;">|</span>
+                                <a href="https://www.pinkpaws.co.in/terms-of-use/" class="footer-link"
+                                    style="color: #48bb78; text-decoration: none; margin: 0 10px; font-weight: 500;">Terms
+                                    & Conditions</a>
+                                <span style="color: #a0aec0;">|</span>
+                                <a href="https://www.pinkpaws.co.in/privacy-policy/" class="footer-link"
+                                    style="color: #48bb78; text-decoration: none; margin: 0 10px; font-weight: 500;">Privacy
+                                    Policy</a>
+                            </div>
+
+                            <!-- Copyright -->
+                            <p class="copyright" style="font-size: 12px; color: #a0aec0; margin-top: 20px;">
+                                &copy; {{Year}} Mignonee Pinkpaws Pet Care Private Limited®<br>
+                                All rights reserved. Made with ❤️ for pets and their humans.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>
